@@ -6,10 +6,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o moon-browser.zip
+      - name: Actualizar la configuracion
+        run: |
+          cat > gradle.properties <<'E'
+          org.gradle.jvmargs=-Xmx3g
+          android.useAndroidX=true
+          E
+          cat > build.gradle.kts <<'E'
+          plugins { id("com.android.application") version "9.1.0" apply false }
+          E
+          cat > app/build.gradle.kts <<'E'
+          plugins { id("com.android.application") }
+          android {
+            namespace = "app.orbita"
+            compileSdk = 37
+            defaultConfig { applicationId = "app.orbita"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "1.0" }
+            compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+          }
+          dependencies { implementation("org.mozilla.geckoview:geckoview-arm64-v8a:162.0.20261218144139") }
+          E
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.13" }
+        with: { gradle-version: "9.3.1" }
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: moon-apk, path: app/build/outputs/apk/debug/*.apk }
